@@ -26,6 +26,7 @@ import {
 } from '@/lib/api';
 import type { CronSettings } from '@/lib/api';
 import { t } from '@/lib/i18n';
+import posthog from '@/lib/posthog';
 
 function formatDate(iso: string | null): string {
   if (!iso) return '-';
@@ -280,6 +281,7 @@ export default function Cron() {
           patch,
         );
         setJobs((prev) => prev.map((j) => (j.id === updated.id ? updated : j)));
+        posthog.capture('cron_job_updated', { job_type: formJobType });
       } else {
         const body: Parameters<typeof addCronJob>[0] = {
           name: formName.trim() || undefined,
@@ -300,6 +302,7 @@ export default function Cron() {
         }
         const job = await addCronJob(body);
         setJobs((prev) => [...prev, job]);
+        posthog.capture('cron_job_created', { job_type: formJobType });
       }
       closeModal();
     } catch (err: unknown) {
@@ -317,6 +320,7 @@ export default function Cron() {
     try {
       await deleteCronJob(id);
       setJobs((prev) => prev.filter((j) => j.id !== id));
+      posthog.capture('cron_job_deleted');
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t('cron.delete_error'));
     } finally {
@@ -329,6 +333,7 @@ export default function Cron() {
     setTriggerError(null);
     try {
       const result = await triggerCronJob(id);
+      posthog.capture('cron_job_triggered', { success: result.success });
       // Refresh job list so last_run / last_status reflect the manual run.
       try {
         const refreshed = await getCronJobs();

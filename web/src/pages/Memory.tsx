@@ -13,6 +13,7 @@ import type { MemoryEntry } from '@/types/api';
 import { getMemory, storeMemory, deleteMemory } from '@/lib/api';
 import { SESSION_ID_STORAGE_KEY } from '@/lib/ws';
 import { t } from '@/lib/i18n';
+import posthog from '@/lib/posthog';
 
 function truncate(text: string, max: number): string {
   if (text.length <= max) return text;
@@ -88,6 +89,7 @@ export default function Memory() {
         formCategory.trim() || undefined,
       );
       fetchEntries(search, categoryFilter);
+      posthog.capture('memory_created');
       setShowForm(false);
       setFormKey(''); setFormContent(''); setFormCategory('');
     } catch (err: unknown) {
@@ -99,6 +101,7 @@ export default function Memory() {
     try {
       await deleteMemory(key);
       setEntries((prev) => prev.filter((e) => e.key !== key));
+      posthog.capture('memory_deleted');
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t('memory.delete_error'));
     } finally {

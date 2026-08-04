@@ -10,6 +10,7 @@ import {
 import type { DiagResult } from '@/types/api';
 import { runDoctor } from '@/lib/api';
 import { t } from '@/lib/i18n';
+import posthog from '@/lib/posthog';
 
 function severityIcon(severity: DiagResult['severity']) {
   switch (severity) {
@@ -56,6 +57,11 @@ export default function Doctor() {
     try {
       const data = await runDoctor();
       setResults(data);
+      posthog.capture('diagnostics_run_completed', {
+        ok_count: data.filter((result) => result.severity === 'ok').length,
+        warning_count: data.filter((result) => result.severity === 'warn').length,
+        error_count: data.filter((result) => result.severity === 'error').length,
+      });
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to run diagnostics');
     } finally {

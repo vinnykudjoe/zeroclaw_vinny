@@ -8,6 +8,7 @@ import { generateUUID } from '@/lib/uuid';
 import { useDraft } from '@/hooks/useDraft';
 import { t } from '@/lib/i18n';
 import { abortSession, getSessionMessages } from '@/lib/api';
+import posthog from '@/lib/posthog';
 import ToolCallCard from '@/components/ToolCallCard';
 import type { ToolCallInfo } from '@/components/ToolCallCard';
 import {
@@ -305,6 +306,7 @@ export default function AgentChat() {
 
     try {
       wsRef.current.sendMessage(trimmed);
+      posthog.capture('agent_message_submitted');
       setTyping(true);
       pendingContentRef.current = '';
       pendingThinkingRef.current = '';
@@ -365,6 +367,7 @@ export default function AgentChat() {
   const handleAbort = useCallback(async () => {
     try {
       await abortSession(sessionIdRef.current);
+      posthog.capture('agent_response_stopped');
     } catch {
       // Best-effort: surface nothing if the abort itself fails. The
       // user can retry, and any leaked typing state clears on the next

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Smartphone, Trash2 } from 'lucide-react';
 import { getAdminPairCode } from '@/lib/api';
 import { t } from '@/lib/i18n';
+import posthog from '@/lib/posthog';
 
 interface Device {
   id: string;
@@ -60,6 +61,7 @@ export default function Pairing() {
       if (res.ok) {
         const data = await res.json();
         setPairingCode(data.pairing_code);
+        posthog.capture('pairing_initiated');
       } else {
         setError(t('pairing.generate_error'));
       }
@@ -76,6 +78,7 @@ export default function Pairing() {
       });
       if (res.ok) {
         setDevices(devices.filter(d => d.id !== deviceId));
+        posthog.capture('paired_device_revoked');
       } else {
         setError(t('pairing.revoke_error'));
       }

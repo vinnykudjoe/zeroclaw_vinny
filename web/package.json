@@ -19,6 +19,7 @@
     "@uiw/react-codemirror": "^4.25.9",
     "highlight.js": "^11.11.1",
     "lucide-react": "^0.468.0",
+    "posthog-js": "^1.410.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-markdown": "^10.1.0",
